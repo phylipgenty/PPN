@@ -320,6 +320,7 @@
 /* Make the overlay lighter so the image shows through */
 .hero .overlay {
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.2));
+  pointer-events: none;
 }
 
 /* Remove text shadow for sharper text edges */
@@ -349,11 +350,84 @@
   height: 100%;
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   opacity: 0;
-  transition: opacity 1.5s ease-in-out;
+  z-index: 0;
+  transition: opacity 1.2s ease-in-out;
+  will-change: opacity;
 }
 .hero-slide.active {
   opacity: 1;
+  z-index: 1;
+}
+
+/* Hero Carousel Controls */
+.hero-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 10, 30, 0.48);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.hero-nav-btn:hover {
+  background: rgba(255, 205, 92, 0.9);
+  border-color: #ffcd5c;
+  color: #1a1228;
+  transform: translateY(-50%) scale(1.06);
+}
+.hero-nav-prev { left: 1.25rem; }
+.hero-nav-next { right: 1.25rem; }
+
+.hero-dots {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(15, 10, 30, 0.45);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.hero-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.hero-dot.active {
+  width: 26px;
+  background: #ffcd5c;
+}
+@media (max-width: 768px) {
+  .hero-nav-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+  .hero-nav-prev { left: 0.65rem; }
+  .hero-nav-next { right: 0.65rem; }
+  .hero-dots { bottom: 1rem; }
 }
   </style>
 </head>
@@ -443,6 +517,13 @@
     <h1>Prayer Power</h1>
     <h1>Network</h1>
   </div>
+  <button type="button" class="hero-nav-btn hero-nav-prev" id="heroPrevBtn" aria-label="Previous slide">
+    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="hero-nav-btn hero-nav-next" id="heroNextBtn" aria-label="Next slide">
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+  </button>
+  <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides"></div>
 </div>
 
 <main>
@@ -666,39 +747,133 @@
     });
   })();
 
-  // ========== HERO CAROUSEL (NEW) ==========
+  // ========== HERO CAROUSEL ==========
   (function() {
-    const slides = document.querySelectorAll('.hero-slide');
-    if (slides.length > 0) {
+    function initHeroCarousel() {
+      const hero = document.getElementById('home');
+      const slides = Array.from(document.querySelectorAll('.hero-slide'));
+      if (!hero || slides.length === 0) return;
+
+      const prevBtn = document.getElementById('heroPrevBtn');
+      const nextBtn = document.getElementById('heroNextBtn');
+      const dotsContainer = document.getElementById('heroDots');
+      const INTERVAL_MS = 5000;
       let current = 0;
       let timer = null;
+      const dots = [];
+
+      // Preload slide background images so transitions never flicker
+      slides.forEach((slide) => {
+        const match = slide.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+        if (match && match[1]) {
+          const img = new Image();
+          img.src = match[1];
+        }
+      });
+
+      // Build indicator dots
+      if (dotsContainer) {
+        dotsContainer.innerHTML = '';
+        slides.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'hero-dot' + (idx === 0 ? ' active' : '');
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+          dot.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+          dot.addEventListener('click', () => {
+            goTo(idx);
+            restartCarousel();
+          });
+          dotsContainer.appendChild(dot);
+          dots.push(dot);
+        });
+      }
 
       function goTo(index) {
+        current = (index + slides.length) % slides.length;
         slides.forEach((slide, i) => {
-          slide.classList.toggle('active', i === index);
+          slide.classList.toggle('active', i === current);
+        });
+        dots.forEach((dot, i) => {
+          const isActive = i === current;
+          dot.classList.toggle('active', isActive);
+          dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
       }
 
       function nextSlide() {
-        current = (current + 1) % slides.length;
-        goTo(current);
+        goTo(current + 1);
+      }
+
+      function prevSlide() {
+        goTo(current - 1);
+      }
+
+      function stopCarousel() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
       }
 
       function startCarousel() {
-        if (timer) clearInterval(timer);
-        timer = setInterval(nextSlide, 5000); // change every 5 seconds
+        stopCarousel();
+        if (slides.length > 1 && !document.hidden) {
+          timer = setInterval(nextSlide, INTERVAL_MS);
+        }
       }
 
-      // Initialise first slide
+      function restartCarousel() {
+        stopCarousel();
+        startCarousel();
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          prevSlide();
+          restartCarousel();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          nextSlide();
+          restartCarousel();
+        });
+      }
+
+      // Touch swipe support for mobile
+      let touchStartX = 0;
+      hero.addEventListener('touchstart', (e) => {
+        if (e.changedTouches && e.changedTouches[0]) {
+          touchStartX = e.changedTouches[0].clientX;
+        }
+      }, { passive: true });
+      hero.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) nextSlide();
+          else prevSlide();
+          restartCarousel();
+        }
+      }, { passive: true });
+
+      // Pause cleanly only when browser tab is hidden
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopCarousel();
+        else startCarousel();
+      });
+
+      // Initialise first slide & start autoplay
       goTo(0);
       startCarousel();
+    }
 
-      // Pause on hover (optional)
-      const hero = document.querySelector('.hero');
-      if (hero) {
-        hero.addEventListener('mouseenter', () => clearInterval(timer));
-        hero.addEventListener('mouseleave', startCarousel);
-      }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHeroCarousel);
+    } else {
+      initHeroCarousel();
     }
   })();
 </script>
