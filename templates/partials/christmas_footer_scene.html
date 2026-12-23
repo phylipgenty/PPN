@@ -1,0 +1,40 @@
+{% if is_christmas_season %}
+<!-- Cozy Winter Night Snowdrift & Pine Silhouette above Footer -->
+<div class="xmas-footer-scene xmas-element" aria-hidden="true">
+  <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Twinkling night stars -->
+    <circle class="xmas-scene-star" cx="120" cy="18" r="1.8" fill="#ffd966"/>
+    <circle class="xmas-scene-star" cx="310" cy="12" r="1.4" fill="#ffffff"/>
+    <circle class="xmas-scene-star" cx="540" cy="22" r="2.0" fill="#ffd966"/>
+    <circle class="xmas-scene-star" cx="760" cy="10" r="1.5" fill="#e0f2fe"/>
+    <circle class="xmas-scene-star" cx="990" cy="19" r="1.9" fill="#ffd966"/>
+    <circle class="xmas-scene-star" cx="1210" cy="14" r="1.4" fill="#ffffff"/>
+    <circle class="xmas-scene-star" cx="1360" cy="24" r="1.8" fill="#ffd966"/>
+
+    <!-- Soft back snow hill -->
+    <path d="M0,70 Q240,34 480,62 T960,56 T1440,66 L1440,90 L0,90 Z" fill="rgba(224, 242, 254, 0.14)"/>
+
+    <!-- Pine tree silhouettes -->
+    <g fill="#141126">
+      <!-- Left cluster -->
+      <polygon points="85,32 70,74 100,74"/>
+      <polygon points="118,42 106,76 130,76"/>
+      <polygon points="150,48 140,78 160,78"/>
+      <!-- Center-left -->
+      <polygon points="435,38 421,76 449,76"/>
+      <polygon points="462,48 452,78 472,78"/>
+      <!-- Center-right -->
+      <polygon points="975,35 961,76 989,76"/>
+      <polygon points="1008,46 997,78 1019,78"/>
+      <!-- Right cluster -->
+      <polygon points="1290,42 1277,78 1303,78"/>
+      <polygon points="1330,28 1313,76 1347,76"/>
+      <polygon points="1368,45 1357,78 1379,78"/>
+    </g>
+
+    <!-- Foreground snowy ridge blending seamlessly into dark footer -->
+    <path d="M0,74 Q180,58 360,72 T720,68 T1080,74 T1440,66 L1440,90 L0,90 Z" fill="rgba(10, 10, 20, 0.9)"/>
+    <path d="M0,74 Q180,58 360,72 T720,68 T1080,74 T1440,66" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="2"/>
+  </svg>
+</div>
+{% endif %}

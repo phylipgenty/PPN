@@ -1,0 +1,12 @@
+{% if is_christmas_season %}
+<!-- Seasonal Snowfall Canvas (Auto-disables after Jan 15) -->
+<canvas id="xmasSnowCanvas" class="xmas-element" aria-hidden="true"></canvas>
+
+<!-- Top Seasonal Greeting Ribbon -->
+<div id="xmasRibbon" class="xmas-ribbon xmas-element" role="region" aria-label="Seasonal greeting">
+  <span class="xmas-ribbon-star" aria-hidden="true">✦</span>
+  <span class="xmas-ribbon-text">{{ festive_banner_text }}</span>
+  <span class="xmas-ribbon-star" aria-hidden="true">✦</span>
+  <button type="button" id="xmasRibbonClose" class="xmas-ribbon-close" aria-label="Dismiss seasonal banner">&times;</button>
+</div>
+{% endif %}

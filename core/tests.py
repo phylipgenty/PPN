@@ -1,3 +1,89 @@
-from django.test import TestCase
+from datetime import date
+from unittest.mock import patch
 
-# Create your tests here.
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from core.context_processors import (
+    build_festive_context,
+    get_festive_phase,
+    is_date_in_festive_season,
+)
+
+
+class ChristmasSeasonLogicTests(TestCase):
+    def test_date_window_boundaries(self):
+        self.assertFalse(is_date_in_festive_season(date(2026, 11, 30)))
+        self.assertTrue(is_date_in_festive_season(date(2026, 12, 1)))
+        self.assertTrue(is_date_in_festive_season(date(2026, 12, 25)))
+        self.assertTrue(is_date_in_festive_season(date(2026, 12, 31)))
+        self.assertTrue(is_date_in_festive_season(date(2027, 1, 1)))
+        self.assertTrue(is_date_in_festive_season(date(2027, 1, 15)))
+        self.assertFalse(is_date_in_festive_season(date(2027, 1, 16)))
+        self.assertFalse(is_date_in_festive_season(date(2027, 7, 4)))
+
+    def test_seasonal_phases_and_year_rollover(self):
+        self.assertEqual(get_festive_phase(date(2026, 12, 23)), 'christmas')
+        self.assertEqual(get_festive_phase(date(2026, 12, 26)), 'christmas')
+        self.assertEqual(get_festive_phase(date(2026, 12, 27)), 'eve')
+        self.assertEqual(get_festive_phase(date(2027, 1, 1)), 'newyear')
+        self.assertEqual(get_festive_phase(date(2027, 1, 15)), 'newyear')
+        self.assertEqual(get_festive_phase(date(2027, 1, 16)), '')
+
+        eve_ctx = build_festive_context(date(2026, 12, 29))
+        self.assertTrue(eve_ctx['is_christmas_season'])
+        self.assertEqual(eve_ctx['festive_year'], 2027)
+        self.assertIn('2027', eve_ctx['festive_banner_text'])
+
+        ny_ctx = build_festive_context(date(2027, 1, 10))
+        self.assertTrue(ny_ctx['is_christmas_season'])
+        self.assertEqual(ny_ctx['festive_phase'], 'newyear')
+        self.assertEqual(ny_ctx['festive_year'], 2027)
+        self.assertIn('Happy New Year 2027', ny_ctx['festive_banner_text'])
+
+    def test_preview_overrides(self):
+        off_ctx = build_festive_context(date(2026, 12, 25), override='off')
+        self.assertFalse(off_ctx['is_christmas_season'])
+
+        on_ctx = build_festive_context(date(2027, 6, 15), override='on')
+        self.assertTrue(on_ctx['is_christmas_season'])
+        self.assertTrue(on_ctx['festive_force'])
+        self.assertEqual(on_ctx['festive_phase'], 'christmas')
+
+
+@override_settings(STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage')
+class ChristmasTemplateRenderingTests(TestCase):
+    @patch('core.context_processors.timezone.localdate', return_value=date(2026, 12, 24))
+    def test_festive_elements_render_in_december(self, _mock_date):
+        for route in ('index', 'about'):
+            resp = self.client.get(reverse(route))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'xmasSnowCanvas')
+            self.assertContains(resp, 'xmasBlessingModal')
+            self.assertContains(resp, 'christmas.css')
+            self.assertContains(resp, 'christmas.js')
+            self.assertContains(resp, 'Merry Christmas from Prayer Power Network')
+
+    @patch('core.context_processors.timezone.localdate', return_value=date(2027, 1, 15))
+    def test_festive_elements_still_render_on_january_15(self, _mock_date):
+        resp = self.client.get(reverse('index'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'xmasSnowCanvas')
+        self.assertContains(resp, 'Happy New Year 2027')
+
+    @patch('core.context_processors.timezone.localdate', return_value=date(2027, 1, 16))
+    def test_festive_elements_disappear_on_january_16(self, _mock_date):
+        for route in ('index', 'about'):
+            resp = self.client.get(reverse(route))
+            self.assertEqual(resp.status_code, 200)
+            self.assertNotContains(resp, 'xmasSnowCanvas')
+            self.assertNotContains(resp, 'xmasBlessingModal')
+            self.assertNotContains(resp, 'christmas.css')
+            self.assertNotContains(resp, 'christmas.js')
+
+    @patch('core.context_processors.timezone.localdate', return_value=date(2026, 12, 24))
+    def test_festive_off_preview_query_param(self, _mock_date):
+        resp = self.client.get(reverse('index') + '?festive=off')
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, 'xmasSnowCanvas')
+        self.assertNotContains(resp, 'christmas.js')

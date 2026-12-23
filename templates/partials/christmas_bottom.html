@@ -1,0 +1,56 @@
+{% load static %}
+{% if is_christmas_season %}
+<!-- Floating Festive Controls Dock -->
+<div class="xmas-dock xmas-element">
+  <button type="button" id="xmasGiftBtn" class="xmas-gift-btn" aria-haspopup="dialog" aria-controls="xmasBlessingModal">
+    <span class="xmas-gift-icon" aria-hidden="true"><i class="fas fa-gift"></i></span>
+    <span>{% if festive_phase == 'newyear' %}Open {{ festive_year }} Blessing{% else %}Christmas Blessing{% endif %}</span>
+  </button>
+
+  <button type="button" id="xmasToggleBtn" class="xmas-toggle-btn" aria-pressed="false" title="Toggle snow and twinkling lights">
+    <i class="far fa-snowflake" aria-hidden="true"></i>
+    <span class="xmas-toggle-label">Snow On</span>
+  </button>
+</div>
+
+<!-- Interactive Seasonal Blessing Card Modal -->
+<div id="xmasBlessingModal" class="xmas-modal xmas-element" role="dialog" aria-modal="true" aria-labelledby="xmasModalTitle" aria-hidden="true">
+  <div class="xmas-modal-card">
+    <button type="button" id="xmasModalClose" class="xmas-modal-close" aria-label="Close blessing card">&times;</button>
+
+    <svg class="xmas-modal-star" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M32 4 L37 25 L58 32 L37 39 L32 60 L27 39 L6 32 L27 25 Z" fill="#ffd966"/>
+      <path d="M32 14 L35 28 L49 32 L35 36 L32 50 L29 36 L15 32 L29 28 Z" fill="#fff7d6"/>
+    </svg>
+
+    <div class="xmas-modal-kicker">
+      {% if festive_phase == 'newyear' %}
+        New Year {{ festive_year }} Word
+      {% else %}
+        Prayer Power Network · Christmas Word
+      {% endif %}
+    </div>
+    <h3 id="xmasModalTitle" class="xmas-modal-title">Your Seasonal Blessing</h3>
+
+    <div id="xmasVerseBox" class="xmas-verse-box">
+      <p id="xmasVerseText" class="xmas-verse-text"></p>
+      <div id="xmasVerseRef" class="xmas-verse-ref"></div>
+    </div>
+
+    <p id="xmasBlessingPrayer" class="xmas-blessing-prayer"></p>
+
+    <div class="xmas-modal-actions">
+      <button type="button" id="xmasNextBlessingBtn" class="xmas-btn-gold">
+        <i class="fas fa-star" aria-hidden="true"></i>
+        <span>Draw Another Blessing</span>
+      </button>
+      <button type="button" id="xmasCopyBlessingBtn" class="xmas-btn-outline">
+        <i class="far fa-copy" aria-hidden="true"></i>
+        <span>Copy &amp; Share</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/christmas.js' %}"></script>
+{% endif %}
