@@ -1,6 +1,12 @@
 from datetime import date
+import json
+from pathlib import Path
+import shutil
+import subprocess
+from unittest import skipUnless
 from unittest.mock import patch
 
+from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -128,6 +134,87 @@ class ChristmasTemplateRenderingTests(TestCase):
             resp,
             'href="https://www.youtube.com/channel/UCS1lJ8S-1KBpQavhqSiwehQ" target="_blank" rel="noopener noreferrer"',
         )
+
+
+@skipUnless(shutil.which('node'), 'Node.js is required to execute JS countdown tests')
+class PrayerProgrammeDayCounterTests(TestCase):
+    def _eval_countdown_states(self, iso_timestamps):
+        script_path = Path(settings.BASE_DIR) / 'static' / 'js' / 'script.js'
+        js_harness = (
+            "const fs = require('fs');"
+            "const vm = require('vm');"
+            f"const code = fs.readFileSync({json.dumps(str(script_path))}, 'utf8');"
+            "const sandbox = {"
+            "  Date, Math, setTimeout, clearTimeout, setInterval, clearInterval,"
+            "  document: { addEventListener() {}, getElementById() { return null; }, querySelectorAll() { return []; } },"
+            "  window: { addEventListener() {}, open() {} },"
+            "};"
+            "vm.createContext(sandbox);"
+            "vm.runInContext(code, sandbox);"
+            f"const stamps = {json.dumps(iso_timestamps)};"
+            "const results = stamps.map((ts) => sandbox.getEventCountdownState(Date.parse(ts)));"
+            "process.stdout.write(JSON.stringify(results));"
+        )
+        proc = subprocess.run(
+            ['node', '-e', js_harness],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return json.loads(proc.stdout)
+
+    def test_counts_upwards_from_day_1_jan_5_to_day_40_feb_13_grand_finale(self):
+        stamps = [
+            '2027-01-04T23:59:59Z',  # 1 second before Day 1
+            '2027-01-05T00:00:00Z',  # Start of Day 1 (Jan 5)
+            '2027-01-05T14:00:00Z',  # Midday on Jan 5 (still Day 1)
+            '2027-01-06T00:00:00Z',  # Start of Day 2 (Jan 6)
+            '2027-01-06T18:30:00Z',  # Evening of Jan 6 (Day 2)
+            '2027-01-31T12:00:00Z',  # Jan 31 (Day 27)
+            '2027-02-01T00:00:00Z',  # Feb 1 (Day 28)
+            '2027-02-12T23:59:59Z',  # End of Feb 12 (Day 39)
+            '2027-02-13T00:00:00Z',  # Start of Feb 13 (Day 40 - Grand Finale)
+            '2027-02-13T23:59:59Z',  # End of Feb 13 (Day 40 - Grand Finale)
+            '2027-02-14T00:00:00Z',  # After programme concludes
+        ]
+        results = self._eval_countdown_states(stamps)
+
+        # Before Jan 5
+        self.assertEqual(results[0]['phase'], 'upcoming')
+        self.assertEqual(results[0]['timerText'], '0d 0h 0m 1s')
+        self.assertFalse(results[0]['done'])
+
+        # Jan 5 -> DAY 1 (all day)
+        for idx in (1, 2):
+            self.assertEqual(results[idx]['phase'], 'ongoing')
+            self.assertEqual(results[idx]['dayNumber'], 1)
+            self.assertEqual(results[idx]['timerText'], 'DAY 1')
+            self.assertFalse(results[idx]['isGrandFinale'])
+
+        # Jan 6 -> DAY 2 (all day)
+        for idx in (3, 4):
+            self.assertEqual(results[idx]['phase'], 'ongoing')
+            self.assertEqual(results[idx]['dayNumber'], 2)
+            self.assertEqual(results[idx]['timerText'], 'DAY 2')
+            self.assertFalse(results[idx]['isGrandFinale'])
+
+        # Jan 31 -> DAY 27, Feb 1 -> DAY 28, Feb 12 -> DAY 39
+        self.assertEqual(results[5]['timerText'], 'DAY 27')
+        self.assertEqual(results[6]['timerText'], 'DAY 28')
+        self.assertEqual(results[7]['timerText'], 'DAY 39')
+
+        # Feb 13 -> DAY 40 (Grand Finale)
+        for idx in (8, 9):
+            self.assertEqual(results[idx]['phase'], 'ongoing')
+            self.assertEqual(results[idx]['dayNumber'], 40)
+            self.assertEqual(results[idx]['timerText'], 'DAY 40')
+            self.assertTrue(results[idx]['isGrandFinale'])
+            self.assertIn('GRAND FINALE', results[idx]['metaText'])
+
+        # Feb 14 -> Concluded
+        self.assertEqual(results[10]['phase'], 'concluded')
+        self.assertTrue(results[10]['done'])
+
 
 
 
