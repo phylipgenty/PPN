@@ -119,4 +119,15 @@ class ChristmasTemplateRenderingTests(TestCase):
             self.assertContains(resp, 'js/script.js')
             self.assertNotContains(resp, 'new Date(2026')
 
+    def test_explore_section_has_six_cards_including_youtube(self):
+        resp = self.client.get(reverse('index'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'class="explore-card"', count=6)
+        self.assertContains(resp, '<h3>YouTube Channel</h3>')
+        self.assertContains(
+            resp,
+            'href="https://www.youtube.com/channel/UCS1lJ8S-1KBpQavhqSiwehQ" target="_blank" rel="noopener noreferrer"',
+        )
+
+
 
