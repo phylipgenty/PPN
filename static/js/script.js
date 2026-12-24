@@ -160,26 +160,79 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Manchester countdown
+// 40 Days of Divine Mercy countdown (Jan 5 – Feb 13, 2027 · 40 Days · 10 PM UK Time / GMT)
+const EVENT_START_MS = Date.UTC(2027, 0, 5, 22, 0, 0);    // Jan 5, 2027 22:00 UK (GMT/UTC)
+const EVENT_END_MS = Date.UTC(2027, 1, 14, 0, 0, 0);      // End of Feb 13, 2027 UK (23:59:59 GMT)
+const EVENT_START_DAY_UTC = Date.UTC(2027, 0, 5);         // Calendar day 1 anchor (Jan 5)
+const EVENT_TOTAL_DAYS = 40;
+
+function formatCountdownDuration(ms) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+  return `${days}d ${hours}h ${mins}m ${secs}s`;
+}
+
+function getEventCountdownState(nowMs) {
+  if (nowMs < EVENT_START_MS) {
+    return {
+      phase: 'upcoming',
+      timerText: formatCountdownDuration(EVENT_START_MS - nowMs),
+      metaText: 'Jan 5 – Feb 13, 2027 · 40 Days (Starts 10 PM UK)',
+      done: false,
+    };
+  }
+  if (nowMs < EVENT_END_MS) {
+    const nowDate = new Date(nowMs);
+    const todayUtc = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate());
+    const dayNumber = Math.min(
+      EVENT_TOTAL_DAYS,
+      Math.max(1, Math.floor((todayUtc - EVENT_START_DAY_UTC) / 86400000) + 1)
+    );
+    return {
+      phase: 'ongoing',
+      timerText: formatCountdownDuration(EVENT_END_MS - nowMs),
+      metaText: `🔥 ONGOING · Day ${dayNumber} of ${EVENT_TOTAL_DAYS} (Jan 5 – Feb 13)`,
+      done: false,
+    };
+  }
+  return {
+    phase: 'concluded',
+    timerText: '🙏 EVENT CONCLUDED 🙏',
+    metaText: '40 Days of Divine Mercy · Jan 5 – Feb 13, 2027',
+    done: true,
+  };
+}
+
+let manchesterCountdownTimer = null;
+
 function startManchesterCountdown() {
   const countdownEl = document.getElementById('manchesterCountdown');
   if (!countdownEl) return;
-  // Set your actual event date here (YYYY, MM-1, DD, HH, MM, SS)
-  const eventDate = new Date(2026, 4, 15, 18, 0, 0); // May 15, 2026 18:00
-  const timer = setInterval(() => {
-    const now = new Date();
-    const distance = eventDate - now;
-    if (distance < 0) {
-      clearInterval(timer);
-      countdownEl.innerHTML = "🔥 EVENT STARTED! 🔥";
-    } else {
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (86400000)) / (3600000));
-      const mins = Math.floor((distance % 3600000) / 60000);
-      const secs = Math.floor((distance % 60000) / 1000);
-      countdownEl.innerHTML = `${days}d ${hours}h ${mins}m ${secs}s`;
-    }
-  }, 1000);
+
+  if (manchesterCountdownTimer) {
+    clearInterval(manchesterCountdownTimer);
+    manchesterCountdownTimer = null;
+  }
+
+  function renderCountdown() {
+    const state = getEventCountdownState(Date.now());
+    countdownEl.innerHTML =
+      `<span class="countdown-timer">${state.timerText}</span>` +
+      `<span class="countdown-meta">${state.metaText}</span>`;
+    return state.done;
+  }
+
+  if (!renderCountdown()) {
+    manchesterCountdownTimer = setInterval(() => {
+      if (renderCountdown() && manchesterCountdownTimer) {
+        clearInterval(manchesterCountdownTimer);
+        manchesterCountdownTimer = null;
+      }
+    }, 1000);
+  }
 }
 startManchesterCountdown();
 

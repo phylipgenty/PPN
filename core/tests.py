@@ -111,3 +111,12 @@ class ChristmasTemplateRenderingTests(TestCase):
         self.assertContains(resp, 'Henry &amp; Joy Onyirioha')
         self.assertContains(resp, 'pastor-card-mobile-cta')
 
+    def test_event_countdown_renders_without_conflicting_inline_dates(self):
+        for route in ('index', 'manchester'):
+            resp = self.client.get(reverse(route))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'id="manchesterCountdown"')
+            self.assertContains(resp, 'js/script.js')
+            self.assertNotContains(resp, 'new Date(2026')
+
+

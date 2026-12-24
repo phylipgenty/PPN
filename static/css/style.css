@@ -733,6 +733,24 @@ body {
   font-family: monospace;
   color: #ffefc0;
 }
+.countdown-timer {
+  display: block;
+}
+.countdown-meta {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  opacity: 0.92;
+  margin-top: 0.3rem;
+}
+@media (max-width: 768px) {
+  .countdown-meta {
+    font-size: 0.8rem;
+  }
+}
 .gold-btn {
   background: gold;
   color: black;
