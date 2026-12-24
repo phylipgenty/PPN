@@ -97,3 +97,17 @@ class ChristmasTemplateRenderingTests(TestCase):
         self.assertContains(resp, 'id="heroNextBtn"')
         self.assertContains(resp, 'id="heroDots"')
 
+    def test_four_action_cards_and_pastor_message_render(self):
+        resp = self.client.get(reverse('index'))
+        self.assertEqual(resp.status_code, 200)
+        for card_id in ('id="joinCard"', 'id="liveCard"', 'id="prayerCard"', 'id="pastorMessageCard"'):
+            self.assertContains(resp, card_id)
+        self.assertContains(resp, 'pastor_message_2027.jpeg')
+        self.assertContains(resp, 'id="pastorMessageModal"')
+        self.assertContains(resp, 'Beloved Family,')
+        self.assertContains(resp, 'May the joy of Christ fill your hearts')
+        self.assertContains(resp, 'JESUS CHRIST')
+        self.assertContains(resp, 'MERRY CHRISTMAS &amp; A BLESSED NEW YEAR')
+        self.assertContains(resp, 'Henry &amp; Joy Onyirioha')
+        self.assertContains(resp, 'pastor-card-mobile-cta')
+

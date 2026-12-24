@@ -528,7 +528,7 @@
 
 <main>
   <!-- Manchester Banner -->
-  <div class="manchester-banner" style="background: url('{% static 'images/manchester-flyer.jpeg' %}') center/cover no-repeat;">
+  <div class="manchester-banner" style="background: url('{% static 'images/nrew.jpeg' %}') center/cover no-repeat;">
     <p id="manchesterCountdown" class="countdown"></p>
     <a href="{% url 'manchester' %}" class="gold-btn">Go to Manchester Page →</a>
   </div>
@@ -557,6 +557,41 @@
         <i class="fas fa-envelope-open-text"></i>
         <h3>SEND PRAYER REQUESTS</h3>
         <p>Let our community intercede on your behalf</p>
+      </div>
+    </div>
+    <div
+      class="feature-card-img"
+      id="pastorMessageCard"
+      role="button"
+      tabindex="0"
+      aria-haspopup="dialog"
+      aria-controls="pastorMessageModal"
+      aria-label="Read Christmas and New Year message from Pastors Henry and Joy Onyirioha"
+    >
+      <img
+        src="{% static 'images/pastor_message_2027.jpeg' %}"
+        alt="Merry Christmas and Happy New Year greeting from Pastors Henry and Joy Onyirioha"
+        class="pastor-card-img"
+      >
+      <span class="pastor-card-cue" aria-hidden="true">
+        <i class="fas fa-envelope-open-text"></i>
+        <span class="cue-hover-text">Hover to read message</span>
+        <span class="cue-tap-text">Tap to read message</span>
+      </span>
+      <div class="pastor-message-overlay">
+        <div class="pastor-message-inner">
+          <p class="pastor-msg-greeting">Beloved Family,</p>
+          <p class="pastor-msg-body">May the joy of Christ fill your hearts, the peace of God reign in your homes, and His love surround you and your families.</p>
+          <p class="pastor-msg-body">As we celebrate the greatest gift given us - JESUS CHRIST, may you experience fresh grace, mercy, supernatural blessings and countless testimonies.</p>
+          <p class="pastor-msg-body">Thank you for being part of our family. We love &amp; celebrate you 🙌💃🔥🍇 🎁 💝</p>
+          <p class="pastor-msg-highlight">MERRY CHRISTMAS &amp; A BLESSED NEW YEAR</p>
+          <p class="pastor-msg-signoff">With Love ❤️🔥<br>Henry &amp; Joy Onyirioha</p>
+          <span class="pastor-msg-expand-hint"><i class="fas fa-expand-alt" aria-hidden="true"></i> Click to read full view</span>
+        </div>
+      </div>
+      <div class="pastor-card-mobile-cta" aria-hidden="true">
+        <i class="fas fa-envelope-open-text"></i>
+        <span>Read Pastor's Message →</span>
       </div>
     </div>
   </div>
@@ -666,6 +701,44 @@
   </div>
 </div>
 
+<!-- Modal for Pastor's Christmas & New Year Message (Mobile Tap & Desktop Full View) -->
+<div
+  id="pastorMessageModal"
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pastorModalTitle"
+>
+  <div class="modal-content glass-card-dark pastor-modal-content">
+    <button
+      type="button"
+      class="close-modal"
+      id="closePastorModal"
+      aria-label="Close pastor's message"
+      style="background: none; border: none;"
+    >&times;</button>
+    <div class="pastor-modal-header">
+      <img
+        src="{% static 'images/pastor_message_2027.jpeg' %}"
+        alt="Pastors Henry and Joy Onyirioha"
+        class="pastor-modal-thumb"
+      >
+      <div>
+        <div class="pastor-modal-kicker">Season's Greetings</div>
+        <h3 id="pastorModalTitle">A Message from Pastors Henry &amp; Joy</h3>
+      </div>
+    </div>
+    <div class="pastor-modal-body">
+      <p class="pastor-msg-greeting">Beloved Family,</p>
+      <p class="pastor-msg-body">May the joy of Christ fill your hearts, the peace of God reign in your homes, and His love surround you and your families.</p>
+      <p class="pastor-msg-body">As we celebrate the greatest gift given us - JESUS CHRIST, may you experience fresh grace, mercy, supernatural blessings and countless testimonies.</p>
+      <p class="pastor-msg-body">Thank you for being part of our family. We love &amp; celebrate you 🙌💃🔥🍇 🎁 💝</p>
+      <p class="pastor-msg-highlight">MERRY CHRISTMAS &amp; A BLESSED NEW YEAR</p>
+      <p class="pastor-msg-signoff">With Love ❤️🔥<br>Henry &amp; Joy Onyirioha</p>
+    </div>
+  </div>
+</div>
+
 <script src="{% static 'js/script.js' %}"></script>
 {% include 'partials/christmas_bottom.html' %}
 <script>
@@ -720,6 +793,48 @@
       if (e.target === modal) modal.style.display = 'none';
     });
   }
+
+  // ========== PASTOR MESSAGE CARD & MODAL ==========
+  (function() {
+    const pastorCard = document.getElementById('pastorMessageCard');
+    const pastorModal = document.getElementById('pastorMessageModal');
+    const closePastorBtn = document.getElementById('closePastorModal');
+    if (!pastorCard || !pastorModal) return;
+
+    function openPastorModal() {
+      pastorModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (closePastorBtn) closePastorBtn.focus();
+    }
+
+    function closePastorModal() {
+      pastorModal.style.display = 'none';
+      document.body.style.overflow = '';
+      pastorCard.focus();
+    }
+
+    pastorCard.addEventListener('click', openPastorModal);
+    pastorCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPastorModal();
+      }
+    });
+
+    if (closePastorBtn) {
+      closePastorBtn.addEventListener('click', closePastorModal);
+    }
+
+    pastorModal.addEventListener('click', (e) => {
+      if (e.target === pastorModal) closePastorModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pastorModal.style.display === 'flex') {
+        closePastorModal();
+      }
+    });
+  })();
 
   // ========== MOBILE DROPDOWN SUBMENU TOGGLE ==========
   (function() {
