@@ -70,13 +70,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if (gallerySlides.length > 0) showGallerySlides();
 
-  // Mobile menu toggle
+  // Mobile menu toggle & mobile dropdown accordion
   const toggleBtn = document.getElementById('menuToggle');
   const navLinks = document.getElementById('navLinks');
   if (toggleBtn && navLinks) {
-    toggleBtn.addEventListener('click', () => navLinks.classList.toggle('show'));
-    document.querySelectorAll('.nav-links a').forEach(link => {
-      link.addEventListener('click', () => navLinks.classList.remove('show'));
+    toggleBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('show');
+    });
+
+    // Toggle dropdown submenus on mobile without closing the navbar
+    navLinks.querySelectorAll('.dropdown > .dropbtn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (window.innerWidth <= 920) {
+          e.preventDefault();
+          const parent = btn.closest('.dropdown');
+          if (!parent) return;
+          const wasOpen = parent.classList.contains('open');
+          navLinks.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+          if (!wasOpen) parent.classList.add('open');
+        }
+      });
+    });
+
+    // Close mobile menu only when an actual navigation link (not a dropdown toggle) is tapped
+    navLinks.querySelectorAll('a:not(.dropbtn)').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('show');
+        navLinks.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+      });
     });
   }
 

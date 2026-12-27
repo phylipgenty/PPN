@@ -270,51 +270,21 @@
 
     /* Move countdown timer up inside Manchester banner */
     .manchester-banner {
-      padding-top: 1rem;
+      padding-top: 1.5rem;
     }
     .manchester-banner .countdown {
-      margin-top: -1rem;
-      margin-bottom: 0.5rem;
+      margin-top: 0;
+      margin-bottom: 0.75rem;
     }
 
-    /* ========== MOBILE HAMBURGER MENU FIX ========== */
-@media (max-width: 920px) {
-  .menu-icon {
-    display: block;
-  }
-  .nav-links {
-    display: none;
-    flex-direction: column;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    background: rgba(10, 10, 20, 0.98);
-    backdrop-filter: blur(16px);
-    padding: 1rem;
-    gap: 0.8rem;
-    z-index: 9999;
-  }
-  .nav-links.show {
-    display: flex;
-  }
-  .dropdown {
-    width: 100%;
-    position: relative;
-  }
-  .dropdown-content {
-    position: static;
-    background: rgba(20, 15, 35, 0.95);
-    margin-top: 0.5rem;
-    padding-left: 1rem;
-    width: 100%;
-    border-radius: 0.5rem;
-    display: none;
-  }
-  .dropdown.open .dropdown-content {
-    display: block;
-  }
-}
+    @media (max-width: 768px) {
+      .explore-section-wrap {
+        padding: 0 1rem;
+      }
+      .regular-home-wrap {
+        padding: 0 0.85rem;
+      }
+    }
 
 {% comment %} testing? {% endcomment %}
 /* Make the overlay lighter so the image shows through */
@@ -499,7 +469,7 @@
 <div class="hero" id="home">
   <div class="hero-slideshow">
     <div class="hero-slide active" style="background-image: url('{% static 'images/rep_pastor.jpeg' %}');"></div>
-    <div class="hero-slide" style="background-image: url('{% static 'images/: 40dyz;.jpeg' %}');"></div>
+    <div class="hero-slide" style="background-image: url('{% static 'images/40dyz.jpeg' %}');"></div>
     <div class="hero-slide" style="background-image: url('{% static 'images/GDD_2.jpeg' %}');"></div>
     <div class="hero-slide" style="background-image: url('{% static 'images/2027_slogan.jpeg' %}');"></div>
   </div>
@@ -597,7 +567,7 @@
   </div>
 
   <!-- Explore Section -->
-  <div class="fade-up">
+  <div class="fade-up explore-section-wrap">
     <div class="section-title"><i class="fas fa-compass"></i> Explore More</div>
     <div class="explore-grid">
       <a href="{% url 'events' %}" style="text-decoration: none;">
@@ -654,7 +624,7 @@
   </div>
 
   <!-- Regular Events -->
-  <div class="fade-up" style="margin: 2rem 0;">
+  <div class="fade-up regular-home-wrap" style="margin: 2rem 0;">
     <div class="upcoming-box glass-card-light" style="max-width: 400px; margin: 0 auto; text-align: center;">
       <h3><i class="fas fa-calendar-alt"></i> Regular Events</h3>
       <img src="{% static 'images/Photoshop.png' %}" alt="Regular Events" style="width:100%; border-radius:1rem;">
@@ -763,16 +733,6 @@
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
   fadeElements.forEach(el => observer.observe(el));
 
-  // ========== HAMBURGER MENU ==========
-  const toggleBtn = document.getElementById('menuToggle');
-  const navLinks = document.getElementById('navLinks');
-  if (toggleBtn && navLinks) {
-    toggleBtn.addEventListener('click', () => navLinks.classList.toggle('show'));
-    document.querySelectorAll('.nav-links a').forEach(link => {
-      link.addEventListener('click', () => navLinks.classList.remove('show'));
-    });
-  }
-
   // ========== MODAL ==========
   const modal = document.getElementById('prayerModal');
   if (modal) {
@@ -820,32 +780,6 @@
       if (e.key === 'Escape' && pastorModal.style.display === 'flex') {
         closePastorModal();
       }
-    });
-  })();
-
-  // ========== MOBILE DROPDOWN SUBMENU TOGGLE ==========
-  (function() {
-    // Hamburger menu toggle (already handled above, but keep for safety)
-    const toggleBtn = document.getElementById('menuToggle');
-    const navLinks = document.getElementById('navLinks');
-    if (toggleBtn && navLinks) {
-      toggleBtn.addEventListener('click', function(e) {
-        navLinks.classList.toggle('show');
-      });
-    }
-    // Mobile dropdown submenu toggle
-    function isMobile() {
-      return window.innerWidth <= 920;
-    }
-    const dropbtns = document.querySelectorAll('.dropdown > .dropbtn');
-    dropbtns.forEach(btn => {
-      btn.addEventListener('click', function(e) {
-        if (isMobile()) {
-          e.preventDefault();
-          const parent = this.closest('.dropdown');
-          parent.classList.toggle('open');
-        }
-      });
     });
   })();
 

@@ -97,7 +97,7 @@ class ChristmasTemplateRenderingTests(TestCase):
     def test_hero_carousel_renders_all_slides_and_controls(self):
         resp = self.client.get(reverse('index'))
         self.assertEqual(resp.status_code, 200)
-        for img in ('LOL.jpeg', 'GDD_1.jpeg', 'GDD_2.jpeg', '2027_slogan.jpeg'):
+        for img in ('rep_pastor.jpeg', '40dyz.jpeg', 'GDD_2.jpeg', '2027_slogan.jpeg'):
             self.assertContains(resp, img)
         self.assertContains(resp, 'id="heroPrevBtn"')
         self.assertContains(resp, 'id="heroNextBtn"')
