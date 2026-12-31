@@ -1,0 +1,73 @@
+/* ============================================================
+   PRAYER POWER NETWORK – NEW YEAR FIREWORKS EXPLOSION (UK TIME)
+   Full-screen non-blocking canvas fireworks + auto-fading toast
+   ============================================================ */
+
+#nyFireworksCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2500;
+  display: none;
+}
+
+#nyFireworksCanvas.is-running {
+  display: block;
+}
+
+.ny-celebration-toast {
+  position: fixed;
+  top: 8.75rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-14px) scale(0.95);
+  z-index: 2501;
+  pointer-events: none;
+  opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.65rem 1.35rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(32, 18, 60, 0.92), rgba(74, 24, 92, 0.92));
+  border: 1px solid rgba(255, 205, 92, 0.7);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 28px rgba(255, 205, 92, 0.35);
+  color: #fff7d6;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-align: center;
+  white-space: nowrap;
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.ny-celebration-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.ny-toast-spark {
+  color: #ffd966;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 920px) {
+  .ny-celebration-toast {
+    top: 4.5rem;
+    padding: 0.55rem 1.05rem;
+    font-size: 0.88rem;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-celebration-toast {
+    transition: opacity 0.3s ease;
+  }
+}

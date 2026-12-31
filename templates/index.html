@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  {% include 'partials/christmas_head.html' %}
+  {% include 'partials/newyear_fireworks_head.html' %}
   <style>
     /* ================= HERO (using img tag for better crop control) ================= */
     .hero {
@@ -401,8 +401,7 @@
 }
   </style>
 </head>
-<body{% if is_christmas_season %} class="xmas-active" data-festive-phase="{{ festive_phase }}" data-festive-year="{{ festive_year }}"{% if festive_force %} data-festive-force="true"{% endif %}{% endif %}>
-{% include 'partials/christmas_top.html' %}
+<body>
 
 <nav class="navbar">
   <a href="{% url 'index' %}" class="logo">
@@ -475,14 +474,6 @@
   </div>
   <div class="overlay"></div>
   <div class="hero-content">
-    {% if is_christmas_season %}
-    <div class="xmas-hero-badge xmas-element">
-      <svg class="xmas-hero-star" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z" fill="#ffd966"/>
-      </svg>
-      <span>{{ festive_hero_badge }}</span>
-    </div>
-    {% endif %}
     <h1>Welcome to</h1>
     <h1>Prayer Power</h1>
     <h1>Network</h1>
@@ -500,7 +491,7 @@
   <!-- Manchester Banner -->
   <div class="manchester-banner" style="background: url('{% static 'images/nrew.jpeg' %}') center/cover no-repeat;">
     <p id="manchesterCountdown" class="countdown"></p>
-    <a href="{% url 'index' %}" class="gold-btn">40 Days prayer & Fasting →</a>
+    <a href="{% url 'manchester' %}" class="gold-btn">40 Days prayer & Fasting →</a>
   </div>
 
   <!-- Action Cards -->
@@ -650,7 +641,6 @@
     <a href="{% url 'donate' %}" class="gold-btn">Donate via PayPal or Bank →</a>
   </div>
 
-  {% include 'partials/christmas_footer_scene.html' %}
   <footer>
     <div class="footer-content">
       <div class="footer-social">
@@ -719,7 +709,7 @@
 </div>
 
 <script src="{% static 'js/script.js' %}"></script>
-{% include 'partials/christmas_bottom.html' %}
+{% include 'partials/newyear_fireworks_body.html' %}
 <script>
   // ========== FADE-UP ANIMATIONS ==========
   const fadeElements = document.querySelectorAll('.fade-up');

@@ -1,0 +1,19 @@
+{% load static %}
+{% if load_new_year_fireworks %}
+<!-- New Year Fireworks Explosion Canvas (UK Time / Europe/London) -->
+<canvas
+  id="nyFireworksCanvas"
+  aria-hidden="true"
+  data-fireworks-year="{{ new_year_fireworks_year }}"
+  {% if new_year_fireworks_force %}data-fireworks-force="true"{% endif %}
+></canvas>
+
+<!-- Non-blocking Auto-Fading New Year Greeting -->
+<div id="nyCelebrationToast" class="ny-celebration-toast" role="status" aria-live="polite" aria-hidden="true">
+  <span class="ny-toast-spark" aria-hidden="true">✨</span>
+  <span>Happy New Year <span id="nyToastYear">{{ new_year_fireworks_year }}</span>!</span>
+  <span class="ny-toast-spark" aria-hidden="true">🎆</span>
+</div>
+
+<script src="{% static 'js/newyear-fireworks.js' %}"></script>
+{% endif %}

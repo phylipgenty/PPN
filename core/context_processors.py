@@ -1,90 +1,70 @@
+from datetime import timezone as dt_timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from django.utils import timezone
 
-# Seasonal window: December 1 through January 15 (inclusive).
-# Automatically turns off starting January 16 every year.
-FESTIVE_START_MONTH = 12
-FESTIVE_START_DAY = 1
-FESTIVE_END_MONTH = 1
-FESTIVE_END_DAY = 15
+# New Year fireworks window in UK time (Europe/London):
+# - Active: January 1 (00:00 UK) through January 15 (23:59:59 UK) every year.
+# - Armed on December 31 (UK) so visitors already on the site at UK midnight
+#   experience the fireworks automatically the second Jan 1 begins in the UK.
+NEW_YEAR_MONTH = 1
+NEW_YEAR_START_DAY = 1
+NEW_YEAR_END_DAY = 15
+
+try:
+    UK_TZ = ZoneInfo('Europe/London')
+except ZoneInfoNotFoundError:  # pragma: no cover - fallback if tzdata missing
+    UK_TZ = dt_timezone.utc
 
 
-def is_date_in_festive_season(today):
-    """Return True when `today` falls between Dec 1 and Jan 15 (inclusive)."""
-    if today.month == FESTIVE_START_MONTH and today.day >= FESTIVE_START_DAY:
-        return True
-    if today.month == FESTIVE_END_MONTH and today.day <= FESTIVE_END_DAY:
-        return True
-    return False
+def get_uk_now(now=None):
+    """Return the current timezone-aware datetime in UK time (Europe/London)."""
+    current = now if now is not None else timezone.now()
+    if timezone.is_naive(current):
+        current = current.replace(tzinfo=dt_timezone.utc)
+    return current.astimezone(UK_TZ)
 
 
-def get_festive_phase(today):
-    """Return 'christmas' (Dec 1-26), 'eve' (Dec 27-31), or 'newyear' (Jan 1-15)."""
-    if today.month == 12:
-        if today.day <= 26:
-            return 'christmas'
-        return 'eve'
-    if today.month == 1 and today.day <= FESTIVE_END_DAY:
-        return 'newyear'
-    return ''
+def is_uk_date_in_new_year_window(uk_dt):
+    """Return True when UK datetime falls in Jan 1–Jan 15 (inclusive)."""
+    return uk_dt.month == NEW_YEAR_MONTH and NEW_YEAR_START_DAY <= uk_dt.day <= NEW_YEAR_END_DAY
 
 
-def build_festive_context(today, override=''):
-    """Build seasonal template context for a given date and optional preview override."""
+def is_uk_new_years_eve(uk_dt):
+    """Return True on December 31 UK time (arms midnight UK auto-trigger)."""
+    return uk_dt.month == 12 and uk_dt.day == 31
+
+
+def build_new_year_context(uk_dt, override=''):
+    """Build New Year fireworks template context for a UK datetime and optional preview override."""
     override = (override or '').strip().lower()
-    festive_force = False
+    fireworks_force = False
 
     if override in ('off', '0', 'false', 'none'):
         is_active = False
-        phase = ''
-    elif override in ('on', '1', 'true', 'christmas', 'eve', 'newyear'):
+        is_armed = False
+    elif override in ('on', '1', 'true', 'force', 'preview'):
         is_active = True
-        festive_force = True
-        if override in ('christmas', 'eve', 'newyear'):
-            phase = override
-        else:
-            phase = get_festive_phase(today) or 'christmas'
+        is_armed = False
+        fireworks_force = True
     else:
-        is_active = is_date_in_festive_season(today)
-        phase = get_festive_phase(today) if is_active else ''
+        is_active = is_uk_date_in_new_year_window(uk_dt)
+        is_armed = (not is_active) and is_uk_new_years_eve(uk_dt)
 
-    # Year displayed for New Year greetings (e.g., Dec 2026 -> 2027, Jan 2027 -> 2027)
-    celebration_year = today.year + 1 if today.month == 12 else today.year
-
-    if phase == 'christmas':
-        banner_text = (
-            "Merry Christmas from Prayer Power Network! "
-            "Wishing you Peace, Joy & God's Abundant Blessings — "
-            '"For unto us a Child is born" (Isaiah 9:6)'
-        )
-        hero_badge = "Season of Joy & Light"
-    elif phase == 'eve':
-        banner_text = (
-            f"Season's Greetings & Happy New Year {celebration_year} in Advance! "
-            "Step into the New Year in Faith, Hope & Power"
-        )
-        hero_badge = f"Merry Christmas & Blessed {celebration_year}"
-    elif phase == 'newyear':
-        banner_text = (
-            f"Happy New Year {celebration_year} from Prayer Power Network! "
-            "Wishing you a Year of Breakthrough, Peace & Abundant Grace"
-        )
-        hero_badge = f"Welcome to a Blessed {celebration_year}"
-    else:
-        banner_text = ""
-        hero_badge = ""
+    # On Dec 31 UK, the upcoming New Year is year + 1; in Jan (or any other month), current UK year.
+    celebration_year = uk_dt.year + 1 if uk_dt.month == 12 else uk_dt.year
 
     return {
-        'is_christmas_season': is_active,
-        'festive_phase': phase,
-        'festive_force': festive_force,
-        'festive_banner_text': banner_text,
-        'festive_hero_badge': hero_badge,
-        'festive_year': celebration_year,
+        'is_new_year_fireworks': is_active,
+        'is_new_year_eve_armed': is_armed,
+        'load_new_year_fireworks': is_active or is_armed,
+        'new_year_fireworks_force': fireworks_force,
+        'new_year_fireworks_year': celebration_year,
     }
 
 
-def christmas_season(request):
-    """Django context processor injecting seasonal Christmas & New Year flags."""
-    today = timezone.localdate()
-    override = request.GET.get('festive', '') if request else ''
-    return build_festive_context(today=today, override=override)
+def new_year_fireworks(request):
+    """Django context processor injecting UK-time New Year fireworks flags."""
+    uk_now = get_uk_now()
+    override = request.GET.get('fireworks', '') if request else ''
+    return build_new_year_context(uk_dt=uk_now, override=override)
