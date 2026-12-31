@@ -1,13 +1,14 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Manchester Big Event | Prayer Power Network{% endblock %}
+{% block title %}40 Days Prayer &amp; Fasting | Prayer Power Network{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/devotional-book.css' %}">
 <style>
   /* Countdown section with background image */
   .countdown-hero {
-    background: url('{% static "images/2027_slogan.jpeg" %}') center center / cover no-repeat;
+    background: url('{% static "images/40dyz.jpeg" %}') center center / cover no-repeat;
     position: relative;
     min-height: 90vh;
     display: flex;
@@ -28,148 +29,115 @@
     z-index: 2;
     color: white;
     padding: 2rem;
+    max-width: 960px;
   }
   .countdown-content h1 {
-    font-size: 3rem;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
     margin-bottom: 1rem;
+    color: #ffefc0;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
   }
   .countdown-box {
-    background: rgba(0,0,0,0.7);
-    padding: 1.5rem;
+    background: rgba(12, 8, 28, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 205, 92, 0.38);
+    padding: 1.5rem 2.25rem;
     border-radius: 2rem;
     display: inline-block;
-    margin-top: 1rem;
+    margin-top: 0.75rem;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   }
   .countdown {
-    font-size: 2.5rem;
-    font-weight: bold;
-    font-family: monospace;
-    letter-spacing: 5px;
+    font-size: clamp(1.35rem, 3.2vw, 2.3rem);
+    font-weight: 800;
+    font-family: 'Inter', monospace;
+    letter-spacing: 1.5px;
+    line-height: 1.3;
+    color: #ffefc0;
   }
   /* Flier section */
   .flier-section {
-    max-width: 800px;
-    margin: 2rem auto;
-    padding: 1rem;
-  }
-  .flier-section img {
-    width: 100%;
-    border-radius: 1rem;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  }
-  /* Map section */
-  .map-section {
-    max-width: 800px;
-    margin: 2rem auto;
-    padding: 1rem;
     text-align: center;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    max-width: 800px;
   }
-  .map-section h2 {
-    color: #ffefc0;
-    margin-bottom: 1rem;
-    font-size: 1.8rem;
-  }
-  .map-container {
-    border-radius: 1rem;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  }
-  .map-container iframe {
+  .flier-image {
     width: 100%;
-    height: 400px;
-    border: 0;
+    height: auto;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    display: block;
+    margin-bottom: 1.5rem;
   }
+
+  /* Feedback button wrapper */
+  .feedback-btn-wrapper {
+    margin-top: 0.5rem;
+  }
+
+  /* Gold-themed button */
+  .feedback-btn {
+    display: inline-block;
+    background: #ffcd5c;
+    color: #1a1a2a;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.8rem 2rem;
+    border-radius: 3rem;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 4px 12px rgba(255, 205, 92, 0.3);
+  }
+  .feedback-btn:hover {
+    background: #ffc43a;
+    transform: scale(1.02);
+  }
+  .feedback-btn i {
+    margin-right: 0.6rem;
+  }
+
+  /* Watch Now button wrapper */
+  .watch-btn-wrapper {
+    text-align: center;
+    margin: 2rem 0;
+  }
+
+  /* YouTube-style button */
+  .watch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #ff0000;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 0.9rem 2.5rem;
+    border-radius: 3rem;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 4px 16px rgba(255, 0, 0, 0.35);
+  }
+  .watch-btn:hover {
+    background: #cc0000;
+    transform: scale(1.03);
+  }
+  .watch-btn i {
+    font-size: 1.4rem;
+  }
+
   @media (max-width: 768px) {
     .countdown-hero { min-height: 75vh; }
     .countdown-content { padding: 1.25rem; }
-    .countdown-content h1 { font-size: 1.8rem; }
     .countdown-box { padding: 1.1rem 1.25rem; max-width: 92vw; }
-    .countdown { font-size: 1.5rem; letter-spacing: 2px; }
-    .map-container iframe { height: 300px; }
+    .countdown { font-size: 1.25rem; letter-spacing: 0.8px; }
   }
-
-  /* Flier section */
-.flier-section {
-  text-align: center;
-  margin: 2rem auto;
-  padding: 0 1rem;
-  max-width: 800px;
-}
-
-.flier-image {
-  width: 100%;
-  height: auto;
-  border-radius: 1rem;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-  display: block;
-  margin-bottom: 1.5rem;
-}
-
-/* Feedback button wrapper */
-.feedback-btn-wrapper {
-  margin-top: 0.5rem;
-}
-
-/* Gold‑themed button */
-.feedback-btn {
-  display: inline-block;
-  background: #ffcd5c;
-  color: #1a1a2a;
-  font-weight: 700;
-  font-size: 1.1rem;
-  padding: 0.8rem 2rem;
-  border-radius: 3rem;
-  text-decoration: none;
-  transition: background 0.2s, transform 0.1s;
-  box-shadow: 0 4px 12px rgba(255, 205, 92, 0.3);
-}
-
-.feedback-btn:hover {
-  background: #ffc43a;
-  transform: scale(1.02);
-}
-
-.feedback-btn i {
-  margin-right: 0.6rem;
-}
-
-@media (max-width: 576px) {
-  .feedback-btn {
-    font-size: 0.95rem;
-    padding: 0.6rem 1.5rem;
+  @media (max-width: 576px) {
+    .feedback-btn {
+      font-size: 0.95rem;
+      padding: 0.6rem 1.5rem;
+    }
   }
-}
-
-/* Watch Now button wrapper */
-.watch-btn-wrapper {
-  text-align: center;
-  margin: 2rem 0;
-}
-
-/* YouTube‑style button */
-.watch-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: #ff0000;           /* YouTube red */
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1.2rem;
-  padding: 0.9rem 2.5rem;
-  border-radius: 3rem;
-  text-decoration: none;
-  transition: background 0.2s, transform 0.1s;
-  box-shadow: 0 4px 16px rgba(255, 0, 0, 0.35);
-}
-
-.watch-btn:hover {
-  background: #cc0000;
-  transform: scale(1.03);
-}
-
-.watch-btn i {
-  font-size: 1.4rem;
-}
 </style>
 {% endblock %}
 
@@ -178,48 +146,199 @@
 <div class="countdown-hero">
   <div class="overlay"></div>
   <div class="countdown-content">
-    <h1>MANCHESTER Conference</h1>
+    <h1>40 Days Prayer &amp; Fasting</h1>
     <div class="countdown-box">
       <div id="manchesterCountdown" class="countdown"></div>
     </div>
   </div>
 </div>
 
-<!-- Flier image with feedback button -->
+<!-- Flier image with watch and feedback buttons -->
 <div class="flier-section">
-  <img src="{% static 'images/nrew.jpeg' %}" alt="Feedback with QR Code" class="flier-image">
+  <img src="{% static 'images/40dyz.jpeg' %}" alt="40 Days Prayer &amp; Fasting Flier" class="flier-image">
+
   <!-- Watch Now Button -->
-<div class="watch-btn-wrapper">
-  <a href="https://www.youtube.com/channel/UCS1lJ8S-1KBpQavhqSiwehQ" 
-     target="_blank" 
-     class="watch-btn">
-    <i class="fab fa-youtube"></i> Watch Now
-  </a>
-</div>
+  <div class="watch-btn-wrapper">
+    <a href="https://www.youtube.com/channel/UCS1lJ8S-1KBpQavhqSiwehQ"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="watch-btn">
+      <i class="fab fa-youtube"></i> Watch Now
+    </a>
+  </div>
 
   <!-- Feedback button -->
   <div class="feedback-btn-wrapper">
-    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdcMs0athTRxamjXpl3dorkvuTiQkXE6nRCj0fyPV0yuIh-QQ/viewform?usp=publish-editor" 
-       target="_blank" 
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdcMs0athTRxamjXpl3dorkvuTiQkXE6nRCj0fyPV0yuIh-QQ/viewform?usp=publish-editor"
+       target="_blank"
+       rel="noopener noreferrer"
        class="feedback-btn">
       <i class="fas fa-comment-alt"></i> Share Your Feedback
     </a>
   </div>
 </div>
 
-<!-- Google Maps location -->
-<div class="map-section">
-  <h2><i class="fas fa-map-marker-alt"></i> Event Location</h2>
-  <div class="map-container">
-    <iframe 
-      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2372.145123456789!2d-2.2507477!3d53.4887035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487bb1cf7ca880af%3A0x4bac48037a0ad2d6!2s5%20Mary%20St%2C%20Cheetham%20Hill%2C%20Manchester%20M3%201NH%2C%20UK!5e0!3m2!1sen!2suk!4v1744312345678!5m2!1sen!2suk" 
-      allowfullscreen="" 
-      loading="lazy" 
-      referrerpolicy="no-referrer-when-downgrade">
-    </iframe>
+<!-- Interactive Flipbook Devotional Manual -->
+<section class="devotional-book-section" id="devotionalManual" aria-label="40 Days of Divine Mercy Devotional Book">
+  <div class="devotional-book-header">
+    <span class="book-eyebrow"><i class="fas fa-book-open" aria-hidden="true"></i> 40 Days Prayer &amp; Fasting Manual</span>
+    <h2>40 Days of Divine Mercy Devotional</h2>
+    <p class="devotional-book-subtitle">
+      Flip through the devotional like a real book — click or drag the page edges, use the arrow keys, or jump directly to any day.
+    </p>
   </div>
-  <p style="color: #e0d6f5; margin-top: 1rem;">5 Mary Street, Cheetham Hill, Manchester M3 1NH, UK</p>
-</div>
+
+  <div
+    class="book-reader-shell"
+    id="devotionalBookShell"
+    data-pdf-url="{% static 'docs/40-days-of-divine-mercy-devotional.pdf' %}"
+  >
+    <!-- Top Reader Toolbar -->
+    <div class="book-toolbar">
+      <div class="book-toolbar-group book-toc-wrap">
+        <label for="bookTocSelect" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Jump to Day or Chapter</label>
+        <select id="bookTocSelect" class="book-toc-select" aria-label="Jump to Day or Chapter"></select>
+        <button type="button" id="bookTodayBtn" class="book-today-btn" style="display:none;"></button>
+      </div>
+
+      <div class="book-toolbar-group">
+        <button type="button" id="bookZoomOut" class="book-icon-btn" title="Zoom out" aria-label="Zoom out">
+          <i class="fas fa-search-minus" aria-hidden="true"></i>
+        </button>
+        <span id="bookZoomLabel" class="book-zoom-label">100%</span>
+        <button type="button" id="bookZoomIn" class="book-icon-btn" title="Zoom in" aria-label="Zoom in">
+          <i class="fas fa-search-plus" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="bookModeToggle" class="book-icon-btn book-mode-toggle is-active" title="Toggle single or two-page view" aria-label="Toggle single or two-page view">
+          <i class="fas fa-book-open" aria-hidden="true"></i><span class="btn-label"> 2-Page</span>
+        </button>
+        <button type="button" id="bookFullscreenBtn" class="book-icon-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+          <i class="fas fa-expand" aria-hidden="true"></i><span class="btn-label"> Fullscreen</span>
+        </button>
+        <a
+          href="{% static 'docs/40-days-of-divine-mercy-devotional.pdf' %}"
+          download="40 Days of Divine Mercy Devotional.pdf"
+          class="book-icon-btn book-download-btn"
+          title="Download Devotional PDF"
+        >
+          <i class="fas fa-download" aria-hidden="true"></i><span class="btn-label"> Download</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Book Stage -->
+    <div class="book-stage-viewport" id="bookStageViewport">
+      <button type="button" id="bookSidePrev" class="book-side-nav book-side-prev" aria-label="Previous page" title="Previous page">
+        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      </button>
+
+      <div class="book-stage" id="bookStage">
+        <div class="book-spread mode-spread is-cover" id="bookSpread">
+          <div class="book-page-slot book-page-left" id="bookLeftSlot" aria-label="Left page">
+            <canvas id="bookLeftCanvas"></canvas>
+            <div class="page-corner-hint" id="bookLeftCornerHint"></div>
+          </div>
+
+          <div class="book-page-slot book-page-right" id="bookRightSlot" aria-label="Right page">
+            <canvas id="bookRightCanvas"></canvas>
+            <div class="page-corner-hint can-turn" id="bookRightCornerHint"></div>
+            <div class="book-cover-cue" id="bookCoverCue">
+              <span>Click or swipe to open</span>
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </div>
+          </div>
+
+          <div class="book-cast-shadow" id="bookCastShadow"></div>
+
+          <div class="book-flip-leaf" id="bookFlipLeaf" aria-hidden="true">
+            <div class="leaf-face leaf-front">
+              <canvas id="bookLeafFrontCanvas"></canvas>
+              <div class="leaf-shade" id="bookLeafFrontShade"></div>
+            </div>
+            <div class="leaf-face leaf-back">
+              <canvas id="bookLeafBackCanvas"></canvas>
+              <div class="leaf-shade" id="bookLeafBackShade"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="bookSideNext" class="book-side-nav book-side-next" aria-label="Next page" title="Next page">
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+      </button>
+
+      <!-- Loading Overlay -->
+      <div class="book-loading-overlay" id="bookLoadingOverlay">
+        <div class="book-spinner" aria-hidden="true"></div>
+        <div class="book-loading-text" id="bookLoadingText">Opening 40 Days of Divine Mercy Devotional…</div>
+      </div>
+    </div>
+
+    <!-- Graceful Fallback if PDF.js CDN is unreachable -->
+    <div class="book-fallback" id="bookFallback">
+      <p class="book-fallback-note" style="color: #ffefc0; margin-bottom: 1rem;"></p>
+      <iframe
+        src="{% static 'docs/40-days-of-divine-mercy-devotional.pdf' %}"
+        title="40 Days of Divine Mercy Devotional PDF"
+      ></iframe>
+    </div>
+
+    <!-- Bottom Controls & Scrubber -->
+    <div class="book-bottom-bar">
+      <div class="book-nav-row">
+        <button type="button" id="bookFirstBtn" class="book-icon-btn" title="First page (Cover)" aria-label="First page">
+          <i class="fas fa-step-backward" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="bookPrevBtn" class="book-icon-btn" title="Previous page" aria-label="Previous page">
+          <i class="fas fa-chevron-left" aria-hidden="true"></i> Prev
+        </button>
+
+        <div class="book-page-jump">
+          <span>Page</span>
+          <input
+            type="number"
+            id="bookPageInput"
+            class="book-page-input"
+            min="1"
+            max="169"
+            value="1"
+            aria-label="Current page number"
+          >
+          <span>of <strong id="bookTotalPages">169</strong></span>
+          <span id="bookSpreadStatus" class="book-spread-status">(Cover)</span>
+        </div>
+
+        <button type="button" id="bookNextBtn" class="book-icon-btn" title="Next page" aria-label="Next page">
+          Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="bookLastBtn" class="book-icon-btn" title="Last page" aria-label="Last page">
+          <i class="fas fa-step-forward" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="book-scrubber-row">
+        <span class="book-scrubber-label">Cover</span>
+        <input
+          type="range"
+          id="bookScrubber"
+          class="book-scrubber"
+          min="1"
+          max="169"
+          value="1"
+          aria-label="Flip through book pages"
+        >
+        <span class="book-scrubber-label">End</span>
+      </div>
+
+      <p class="book-hint-bar">
+        <i class="fas fa-hand-pointer" aria-hidden="true"></i> Tip: Click or swipe/drag a page to turn it, or press ← / → on your keyboard.
+      </p>
+    </div>
+  </div>
+</section>
 {% endblock %}
 
-{% block extra_js %}{% endblock %}
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="{% static 'js/devotional-book.js' %}" defer></script>
+{% endblock %}

@@ -124,6 +124,22 @@ class ChristmasTemplateRenderingTests(TestCase):
             self.assertContains(resp, 'id="manchesterCountdown"')
             self.assertContains(resp, 'js/script.js')
             self.assertNotContains(resp, 'new Date(2026')
+            self.assertContains(resp, '40 Days Prayer &amp; Fasting')
+            self.assertNotContains(resp, 'Manchester Conference')
+            self.assertNotContains(resp, 'MANCHESTER Conference')
+
+    def test_manchester_page_replaces_map_with_devotional_flipbook(self):
+        resp = self.client.get(reverse('manchester'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, 'maps/embed')
+        self.assertNotContains(resp, 'Event Location')
+        self.assertContains(resp, 'id="devotionalBookShell"')
+        self.assertContains(resp, 'docs/40-days-of-divine-mercy-devotional.pdf')
+        self.assertContains(resp, 'js/devotional-book.js')
+        self.assertContains(resp, 'css/devotional-book.css')
+        self.assertTrue(
+            (Path(settings.BASE_DIR) / 'static' / 'docs' / '40-days-of-divine-mercy-devotional.pdf').is_file()
+        )
 
     def test_explore_section_has_six_cards_including_youtube(self):
         resp = self.client.get(reverse('index'))
@@ -170,6 +186,7 @@ class PrayerProgrammeDayCounterTests(TestCase):
             '2027-01-05T14:00:00Z',  # Midday on Jan 5 (still Day 1)
             '2027-01-06T00:00:00Z',  # Start of Day 2 (Jan 6)
             '2027-01-06T18:30:00Z',  # Evening of Jan 6 (Day 2)
+            '2027-01-14T09:00:00Z',  # Jan 14 (Day 10)
             '2027-01-31T12:00:00Z',  # Jan 31 (Day 27)
             '2027-02-01T00:00:00Z',  # Feb 1 (Day 28)
             '2027-02-12T23:59:59Z',  # End of Feb 12 (Day 39)
@@ -184,36 +201,39 @@ class PrayerProgrammeDayCounterTests(TestCase):
         self.assertEqual(results[0]['timerText'], '0d 0h 0m 1s')
         self.assertFalse(results[0]['done'])
 
-        # Jan 5 -> DAY 1 (all day)
+        # Jan 5 -> DAY 1: 5th January 2027 (all day)
         for idx in (1, 2):
             self.assertEqual(results[idx]['phase'], 'ongoing')
             self.assertEqual(results[idx]['dayNumber'], 1)
-            self.assertEqual(results[idx]['timerText'], 'DAY 1')
+            self.assertEqual(results[idx]['timerText'], 'DAY 1: 5th January 2027')
             self.assertFalse(results[idx]['isGrandFinale'])
 
-        # Jan 6 -> DAY 2 (all day)
+        # Jan 6 -> DAY 2: 6th January 2027 (all day)
         for idx in (3, 4):
             self.assertEqual(results[idx]['phase'], 'ongoing')
             self.assertEqual(results[idx]['dayNumber'], 2)
-            self.assertEqual(results[idx]['timerText'], 'DAY 2')
+            self.assertEqual(results[idx]['timerText'], 'DAY 2: 6th January 2027')
             self.assertFalse(results[idx]['isGrandFinale'])
 
-        # Jan 31 -> DAY 27, Feb 1 -> DAY 28, Feb 12 -> DAY 39
-        self.assertEqual(results[5]['timerText'], 'DAY 27')
-        self.assertEqual(results[6]['timerText'], 'DAY 28')
-        self.assertEqual(results[7]['timerText'], 'DAY 39')
+        # Jan 14 -> DAY 10: 14th January 2027
+        self.assertEqual(results[5]['timerText'], 'DAY 10: 14th January 2027')
 
-        # Feb 13 -> DAY 40 (Grand Finale)
-        for idx in (8, 9):
+        # Jan 31 -> DAY 27: 31st January 2027, Feb 1 -> DAY 28: 1st February 2027, Feb 12 -> DAY 39: 12th February 2027
+        self.assertEqual(results[6]['timerText'], 'DAY 27: 31st January 2027')
+        self.assertEqual(results[7]['timerText'], 'DAY 28: 1st February 2027')
+        self.assertEqual(results[8]['timerText'], 'DAY 39: 12th February 2027')
+
+        # Feb 13 -> DAY 40: 13th February 2027 (Grand Finale)
+        for idx in (9, 10):
             self.assertEqual(results[idx]['phase'], 'ongoing')
             self.assertEqual(results[idx]['dayNumber'], 40)
-            self.assertEqual(results[idx]['timerText'], 'DAY 40')
+            self.assertEqual(results[idx]['timerText'], 'DAY 40: 13th February 2027')
             self.assertTrue(results[idx]['isGrandFinale'])
             self.assertIn('GRAND FINALE', results[idx]['metaText'])
 
         # Feb 14 -> Concluded
-        self.assertEqual(results[10]['phase'], 'concluded')
-        self.assertTrue(results[10]['done'])
+        self.assertEqual(results[11]['phase'], 'concluded')
+        self.assertTrue(results[11]['done'])
 
 
 

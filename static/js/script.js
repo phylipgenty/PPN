@@ -181,11 +181,38 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// 40 Days of Divine Mercy programme counter (Jan 5 – Feb 13, 2027 · Day 1 to Day 40 Grand Finale · UK Time / GMT)
+// 40 Days Prayer & Fasting programme counter (Jan 5 – Feb 13, 2027 · DAY 1 to DAY 40 Grand Finale · UK Time / GMT)
 const DAY_MS = 86400000;
 const EVENT_TOTAL_DAYS = 40;
 const EVENT_START_MS = Date.UTC(2027, 0, 5, 0, 0, 0);                  // Jan 5, 2027 00:00 UK (Day 1 starts)
 const EVENT_END_MS = EVENT_START_MS + EVENT_TOTAL_DAYS * DAY_MS;       // Feb 14, 2027 00:00 UK (after Day 40 / Feb 13 ends)
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function getOrdinalDay(dayOfMonth) {
+  const mod100 = dayOfMonth % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${dayOfMonth}th`;
+  switch (dayOfMonth % 10) {
+    case 1: return `${dayOfMonth}st`;
+    case 2: return `${dayOfMonth}nd`;
+    case 3: return `${dayOfMonth}rd`;
+    default: return `${dayOfMonth}th`;
+  }
+}
+
+function formatProgrammeDayDate(dayNumber) {
+  const dateObj = new Date(EVENT_START_MS + (dayNumber - 1) * DAY_MS);
+  const day = getOrdinalDay(dateObj.getUTCDate());
+  const month = MONTH_NAMES[dateObj.getUTCMonth()];
+  const year = dateObj.getUTCFullYear();
+  return `${day} ${month} ${year}`;
+}
+
+function formatProgrammeDayLabel(dayNumber) {
+  return `DAY ${dayNumber}: ${formatProgrammeDayDate(dayNumber)}`;
+}
 
 function formatCountdownDuration(ms) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -203,7 +230,7 @@ function getEventCountdownState(nowMs) {
       dayNumber: 0,
       isGrandFinale: false,
       timerText: formatCountdownDuration(EVENT_START_MS - nowMs),
-      metaText: 'Countdown to Day 1 · Jan 5 – Feb 13, 2027 (10 PM UK)',
+      metaText: 'Countdown to DAY 1: 5th January 2027 · Ends DAY 40: 13th February 2027 (10 PM UK)',
       done: false,
     };
   }
@@ -217,10 +244,10 @@ function getEventCountdownState(nowMs) {
       phase: 'ongoing',
       dayNumber,
       isGrandFinale,
-      timerText: `DAY ${dayNumber}`,
+      timerText: formatProgrammeDayLabel(dayNumber),
       metaText: isGrandFinale
-        ? '🔥 GRAND FINALE · 40 Days of Divine Mercy (10 PM UK)'
-        : `of ${EVENT_TOTAL_DAYS} · 40 Days of Divine Mercy (Jan 5 – Feb 13 · 10 PM UK)`,
+        ? '🔥 GRAND FINALE · 40 Days Prayer & Fasting (10 PM UK)'
+        : `Day ${dayNumber} of ${EVENT_TOTAL_DAYS} · 40 Days Prayer & Fasting (10 PM UK)`,
       done: false,
     };
   }
@@ -229,7 +256,7 @@ function getEventCountdownState(nowMs) {
     dayNumber: EVENT_TOTAL_DAYS,
     isGrandFinale: false,
     timerText: '🙏 EVENT CONCLUDED 🙏',
-    metaText: '40 Days of Divine Mercy · Jan 5 – Feb 13, 2027',
+    metaText: '40 Days Prayer & Fasting · 5th January – 13th February 2027',
     done: true,
   };
 }
