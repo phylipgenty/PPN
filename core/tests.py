@@ -12,14 +12,39 @@ from django.urls import reverse
 
 from core.context_processors import (
     UK_TZ,
+    build_christmas_context,
     build_new_year_context,
     get_uk_now,
+    is_uk_christmas_day,
     is_uk_date_in_new_year_window,
     is_uk_new_years_eve,
 )
 
 
 class NewYearFireworksUKLogicTests(TestCase):
+    def test_christmas_fires_only_on_december_25_uk_time(self):
+        self.assertFalse(is_uk_christmas_day(datetime(2026, 12, 24, 23, 59, 59, tzinfo=UK_TZ)))
+        self.assertTrue(is_uk_christmas_day(datetime(2026, 12, 25, 0, 0, 0, tzinfo=UK_TZ)))
+        self.assertTrue(is_uk_christmas_day(datetime(2026, 12, 25, 23, 59, 59, tzinfo=UK_TZ)))
+        self.assertFalse(is_uk_christmas_day(datetime(2026, 12, 26, 0, 0, 0, tzinfo=UK_TZ)))
+        self.assertFalse(is_uk_christmas_day(datetime(2026, 12, 31, 18, 0, 0, tzinfo=UK_TZ)))
+        self.assertFalse(is_uk_christmas_day(datetime(2027, 1, 1, 0, 0, 0, tzinfo=UK_TZ)))
+        # Works every year
+        self.assertTrue(is_uk_christmas_day(datetime(2027, 12, 25, 12, 0, 0, tzinfo=UK_TZ)))
+
+        xmas_ctx = build_christmas_context(datetime(2026, 12, 25, 10, 0, tzinfo=UK_TZ))
+        self.assertTrue(xmas_ctx['is_christmas_season'])
+        self.assertEqual(xmas_ctx['festive_phase'], 'christmas')
+
+        dec31_ctx = build_christmas_context(datetime(2026, 12, 31, 19, 0, tzinfo=UK_TZ))
+        self.assertFalse(dec31_ctx['is_christmas_season'])
+
+        preview_on = build_christmas_context(datetime(2026, 12, 31, 19, 0, tzinfo=UK_TZ), override='on')
+        self.assertTrue(preview_on['is_christmas_season'])
+        self.assertTrue(preview_on['festive_force'])
+
+        preview_off = build_christmas_context(datetime(2026, 12, 25, 12, 0, tzinfo=UK_TZ), override='off')
+        self.assertFalse(preview_off['is_christmas_season'])
     def test_uk_time_window_boundaries(self):
         self.assertFalse(is_uk_date_in_new_year_window(datetime(2026, 12, 24, 12, 0, tzinfo=UK_TZ)))
         self.assertFalse(is_uk_date_in_new_year_window(datetime(2026, 12, 31, 23, 59, 59, tzinfo=UK_TZ)))
@@ -61,9 +86,28 @@ class NewYearFireworksUKLogicTests(TestCase):
 
 @override_settings(STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage')
 class SiteTemplateRenderingTests(TestCase):
+    @patch('core.context_processors.get_uk_now', return_value=datetime(2026, 12, 25, 12, 0, tzinfo=UK_TZ))
+    def test_christmas_elements_render_only_on_dec_25_uk_without_fireworks(self, _mock_now):
+        for route in ('index', 'about'):
+            resp = self.client.get(reverse(route))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'xmasSnowCanvas')
+            self.assertContains(resp, 'xmasBlessingModal')
+            self.assertContains(resp, 'christmas.css')
+            self.assertContains(resp, 'christmas.js')
+            self.assertNotContains(resp, 'nyFireworksCanvas')
+            self.assertNotContains(resp, 'newyear-fireworks.js')
+
+    @patch('core.context_processors.get_uk_now', return_value=datetime(2026, 12, 26, 0, 0, tzinfo=UK_TZ))
+    def test_christmas_elements_disappear_on_dec_26_uk(self, _mock_now):
+        resp = self.client.get(reverse('index'))
+        self.assertEqual(resp.status_code, 200)
+        for removed in ('xmasSnowCanvas', 'xmasBlessingModal', 'xmasRibbon', 'xmas-hero-badge', 'christmas.css', 'christmas.js'):
+            self.assertNotContains(resp, removed)
+
     @patch('core.context_processors.get_uk_now', return_value=datetime(2027, 1, 1, 0, 1, tzinfo=UK_TZ))
     def test_christmas_removed_and_new_year_fireworks_render_on_jan_1_uk(self, _mock_now):
-        for route in ('index', 'about', 'manchester'):
+        for route in ('index', 'about', 'forty_days'):
             resp = self.client.get(reverse(route))
             self.assertEqual(resp.status_code, 200)
             # All Christmas elements removed
@@ -126,18 +170,30 @@ class SiteTemplateRenderingTests(TestCase):
         self.assertContains(resp, 'pastor-card-mobile-cta')
 
     def test_event_countdown_renders_without_conflicting_inline_dates(self):
-        for route in ('index', 'manchester'):
+        for route in ('index', 'forty_days'):
             resp = self.client.get(reverse(route))
             self.assertEqual(resp.status_code, 200)
-            self.assertContains(resp, 'id="manchesterCountdown"')
+            self.assertContains(resp, 'id="fortyDaysCountdown"')
             self.assertContains(resp, 'js/script.js')
             self.assertNotContains(resp, 'new Date(2026')
             self.assertContains(resp, '40 Days Prayer &amp; Fasting')
+            self.assertContains(resp, 'href="/40-days/"')
+            self.assertNotContains(resp, 'href="/manchester/"')
             self.assertNotContains(resp, 'Manchester Conference')
             self.assertNotContains(resp, 'MANCHESTER Conference')
 
-    def test_manchester_page_replaces_map_with_devotional_flipbook(self):
-        resp = self.client.get(reverse('manchester'))
+    def test_legacy_manchester_url_redirects_to_forty_days_and_all_pages_link_to_forty_days(self):
+        redirect_resp = self.client.get('/manchester/')
+        self.assertRedirects(redirect_resp, '/40-days/', status_code=301, target_status_code=200)
+
+        for route in ('index', 'about', 'events', 'sermons', 'testimonies', 'test', 'newsletter_signup', 'forty_days', 'regular', 'contact', 'appointment', 'donate'):
+            resp = self.client.get(reverse(route))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'href="/40-days/"')
+            self.assertNotContains(resp, 'href="/manchester/"')
+
+    def test_forty_days_page_replaces_map_with_devotional_flipbook(self):
+        resp = self.client.get(reverse('forty_days'))
         self.assertEqual(resp.status_code, 200)
         self.assertNotContains(resp, 'maps/embed')
         self.assertNotContains(resp, 'Event Location')
@@ -293,6 +349,32 @@ class NewYearFireworksClientUKTests(TestCase):
         # Forced preview on Dec 31 -> active for 2027
         self.assertTrue(res[6]['active'])
         self.assertEqual(res[6]['year'], 2027)
+
+    def test_client_christmas_guard_only_fires_on_dec_25_uk(self):
+        script_path = Path(settings.BASE_DIR) / 'static' / 'js' / 'christmas.js'
+        stamps = [
+            '2026-12-24T23:59:59Z',  # 1s before Dec 25 UK -> False
+            '2026-12-25T00:00:00Z',  # Start of Dec 25 UK -> True
+            '2026-12-25T23:59:59Z',  # End of Dec 25 UK -> True
+            '2026-12-26T00:00:00Z',  # Start of Dec 26 UK -> False
+            '2026-12-31T19:00:00Z',  # Dec 31 UK -> False
+            '2027-01-01T00:00:00Z',  # Jan 1 UK -> False
+            '2027-12-25T15:00:00Z',  # Next year's Dec 25 UK -> True
+        ]
+        js_harness = (
+            "const fs = require('fs');"
+            "const vm = require('vm');"
+            f"const code = fs.readFileSync({json.dumps(str(script_path))}, 'utf8');"
+            "const sandbox = { Date, Intl, Number };"
+            "vm.createContext(sandbox);"
+            "vm.runInContext(code, sandbox);"
+            f"const stamps = {json.dumps(stamps)};"
+            "const out = stamps.map((ts) => sandbox.isClientChristmasDayUK(Date.parse(ts)));"
+            "process.stdout.write(JSON.stringify(out));"
+        )
+        proc = subprocess.run(['node', '-e', js_harness], check=True, capture_output=True, text=True)
+        res = json.loads(proc.stdout)
+        self.assertEqual(res, [False, True, True, False, False, False, True])
 
 
 

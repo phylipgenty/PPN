@@ -261,15 +261,17 @@ function getEventCountdownState(nowMs) {
   };
 }
 
-let manchesterCountdownTimer = null;
+let fortyDaysCountdownTimer = null;
 
-function startManchesterCountdown() {
-  const countdownEl = document.getElementById('manchesterCountdown');
+function startFortyDaysCountdown() {
+  const countdownEl =
+    document.getElementById('fortyDaysCountdown') ||
+    document.getElementById('manchesterCountdown');
   if (!countdownEl) return;
 
-  if (manchesterCountdownTimer) {
-    clearInterval(manchesterCountdownTimer);
-    manchesterCountdownTimer = null;
+  if (fortyDaysCountdownTimer) {
+    clearInterval(fortyDaysCountdownTimer);
+    fortyDaysCountdownTimer = null;
   }
 
   let lastHtml = '';
@@ -287,15 +289,15 @@ function startManchesterCountdown() {
   }
 
   if (!renderCountdown()) {
-    manchesterCountdownTimer = setInterval(() => {
-      if (renderCountdown() && manchesterCountdownTimer) {
-        clearInterval(manchesterCountdownTimer);
-        manchesterCountdownTimer = null;
+    fortyDaysCountdownTimer = setInterval(() => {
+      if (renderCountdown() && fortyDaysCountdownTimer) {
+        clearInterval(fortyDaysCountdownTimer);
+        fortyDaysCountdownTimer = null;
       }
     }, 1000);
   }
 }
-startManchesterCountdown();
+startFortyDaysCountdown();
 
 document.querySelectorAll('.glass-card-light').forEach(card => {
   card.addEventListener('mousemove', e => {

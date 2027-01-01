@@ -699,8 +699,8 @@ body {
   color: #1a1a2a;
 }
 
-/* ---------- MANCHESTER BANNER ---------- */
-.manchester-banner {
+/* ---------- 40 DAYS BANNER ---------- */
+.forty-days-banner {
   position: relative;
   max-width: 900px;
   margin-left: auto;
@@ -711,7 +711,7 @@ body {
   color: white;
   margin-top: 2rem;
 }
-.manchester-banner::before {
+.forty-days-banner::before {
   content: "";
   position: absolute;
   top: 0;
@@ -722,9 +722,9 @@ body {
   border-radius: 2rem;
   z-index: 1;
 }
-.manchester-banner h2,
-.manchester-banner p,
-.manchester-banner a {
+.forty-days-banner h2,
+.forty-days-banner p,
+.forty-days-banner a {
   position: relative;
   z-index: 2;
 }
@@ -1230,13 +1230,13 @@ footer {
 
 /* Lemme just add these */
 
-/* Lower the Manchester button, keep countdown unchanged */
-.manchester-banner {
+/* Lower the 40 Days button, keep countdown unchanged */
+.forty-days-banner {
   position: relative;
   min-height: 280px;
 }
 
-.manchester-banner .countdown {
+.forty-days-banner .countdown {
   display: inline-block;
   background: rgba(12, 8, 28, 0.72);
   backdrop-filter: blur(8px);
@@ -1246,7 +1246,7 @@ footer {
   max-width: 100%;
 }
 
-.manchester-banner .gold-btn {
+.forty-days-banner .gold-btn {
   position: absolute;
   bottom: 15px;
   left: 50%;
@@ -1255,16 +1255,16 @@ footer {
 }
 
 @media (max-width: 640px) {
-  .manchester-banner {
+  .forty-days-banner {
     margin: 1.5rem 0.85rem 0;
     padding: 1.5rem 1rem 4.25rem;
     min-height: 255px;
   }
-  .manchester-banner .countdown {
+  .forty-days-banner .countdown {
     font-size: 1.55rem;
     padding: 0.55rem 0.95rem;
   }
-  .manchester-banner .gold-btn {
+  .forty-days-banner .gold-btn {
     font-size: 0.88rem;
     padding: 0.6rem 1.25rem;
   }

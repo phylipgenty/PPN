@@ -9,10 +9,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% include 'partials/christmas_head.html' %}
   {% include 'partials/newyear_fireworks_head.html' %}
   {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body{% if is_christmas_season %} class="xmas-active" data-festive-phase="{{ festive_phase }}" data-festive-year="{{ festive_year }}"{% if festive_force %} data-festive-force="true"{% endif %}{% endif %}>
+{% include 'partials/christmas_top.html' %}
 
 <nav class="navbar">
   <a href="{% url 'index' %}" class="logo">
@@ -58,7 +60,7 @@
     <li><a href="{% url 'newsletter_signup' %}">Newsletter</a></li>
 
     <!-- ===== 40 DAYS PRAYER & FASTING ===== -->
-    <li><a href="{% url 'manchester' %}">40 Days Prayer &amp; Fasting</a></li>
+    <li><a href="{% url 'forty_days' %}">40 Days Prayer &amp; Fasting</a></li>
 
     <!-- MORE DROPDOWN -->
     <li class="dropdown">
@@ -80,6 +82,7 @@
   {% block content %}{% endblock %}
 </main>
 
+{% include 'partials/christmas_footer_scene.html' %}
  <footer>
     <div class="footer-content">
       <div class="footer-social">
@@ -94,6 +97,7 @@
   </footer>
 
 <script src="{% static 'js/script.js' %}"></script>
+{% include 'partials/christmas_bottom.html' %}
 {% include 'partials/newyear_fireworks_body.html' %}
 {% block extra_js %}{% endblock %}
 </body>

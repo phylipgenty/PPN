@@ -130,8 +130,12 @@ def about(request):
     return render(request, 'about.html')
 
 
+def forty_days(request):
+    return render(request, 'forty_days.html')
+
+
 def manchester(request):
-    return render(request, 'manchester.html')
+    return redirect('forty_days', permanent=True)
 
 
 def prayer_request(request):

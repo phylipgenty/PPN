@@ -79,7 +79,7 @@ function getNewYearFireworksState(nowMs, forced = false) {
     setTimeout(() => {
       toastEl.classList.remove('is-visible');
       toastEl.setAttribute('aria-hidden', 'true');
-    }, 5600);
+    }, 11600);
   }
 
   function launchFireworksShow(year) {
@@ -232,7 +232,7 @@ function getNewYearFireworksState(nowMs, forced = false) {
       };
     }
 
-    // Multi-wave choreographed New Year fireworks salvo (~6.2 seconds of launches)
+    // Multi-wave choreographed New Year fireworks salvo (~10.4s of launches, ~12.5s total with fade)
     const schedule = [
       // Instant opening impact burst + twin side rockets
       { delay: 40, immediate: true, x: 0.5, y: 0.24, style: 'chrysanthemum', scale: 1.15 },
@@ -247,10 +247,23 @@ function getNewYearFireworksState(nowMs, forced = false) {
       { delay: 2550, x: 0.5, y: 0.19, style: 'willow' },
       { delay: 2950, x: 0.3, y: 0.27, style: 'chrysanthemum' },
       { delay: 3350, x: 0.72, y: 0.25, style: 'crackle' },
-      // Grand finale salvo (triple synchronized burst!)
-      { delay: 4150, x: 0.25, y: 0.25, style: 'chrysanthemum' },
-      { delay: 4250, x: 0.75, y: 0.25, style: 'chrysanthemum' },
-      { delay: 4400, x: 0.5, y: 0.18, style: 'willow' },
+      // Wave 4: extended golden & jewel bursts
+      { delay: 4150, x: 0.22, y: 0.23, style: 'ring' },
+      { delay: 4550, x: 0.78, y: 0.24, style: 'chrysanthemum' },
+      { delay: 5050, x: 0.5, y: 0.2, style: 'willow' },
+      { delay: 5600, x: 0.35, y: 0.29, style: 'crackle' },
+      { delay: 6150, x: 0.67, y: 0.22, style: 'ring' },
+      // Wave 5: crescendo build-up
+      { delay: 6850, x: 0.25, y: 0.26, style: 'willow' },
+      { delay: 7350, x: 0.75, y: 0.26, style: 'chrysanthemum' },
+      { delay: 7950, x: 0.48, y: 0.19, style: 'crackle' },
+      { delay: 8550, x: 0.32, y: 0.24, style: 'ring' },
+      { delay: 9050, x: 0.68, y: 0.24, style: 'willow' },
+      // Grand finale salvo (+6s extended, triple synchronized burst!)
+      { delay: 9900, x: 0.24, y: 0.25, style: 'chrysanthemum' },
+      { delay: 10050, x: 0.76, y: 0.25, style: 'chrysanthemum' },
+      { delay: 10200, x: 0.38, y: 0.2, style: 'crackle' },
+      { delay: 10400, x: 0.5, y: 0.18, style: 'willow' },
     ];
 
     let pendingLaunches = schedule.length;

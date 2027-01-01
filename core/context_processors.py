@@ -3,10 +3,15 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.utils import timezone
 
-# New Year fireworks window in UK time (Europe/London):
-# - Active: January 1 (00:00 UK) through January 15 (23:59:59 UK) every year.
-# - Armed on December 31 (UK) so visitors already on the site at UK midnight
-#   experience the fireworks automatically the second Jan 1 begins in the UK.
+# Seasonal schedules in UK time (Europe/London):
+# 1. Christmas theme: active ONLY on December 25 (00:00 – 23:59:59 UK) every year.
+# 2. New Year fireworks:
+#    - Armed on December 31 (UK) so visitors already on the site at UK midnight
+#      experience the fireworks automatically the second Jan 1 begins in the UK.
+#    - Active on every page open from January 1 (00:00 UK) through January 15 (23:59:59 UK).
+CHRISTMAS_MONTH = 12
+CHRISTMAS_DAY = 25
+
 NEW_YEAR_MONTH = 1
 NEW_YEAR_START_DAY = 1
 NEW_YEAR_END_DAY = 15
@@ -25,6 +30,11 @@ def get_uk_now(now=None):
     return current.astimezone(UK_TZ)
 
 
+def is_uk_christmas_day(uk_dt):
+    """Return True ONLY when UK datetime falls on December 25."""
+    return uk_dt.month == CHRISTMAS_MONTH and uk_dt.day == CHRISTMAS_DAY
+
+
 def is_uk_date_in_new_year_window(uk_dt):
     """Return True when UK datetime falls in Jan 1–Jan 15 (inclusive)."""
     return uk_dt.month == NEW_YEAR_MONTH and NEW_YEAR_START_DAY <= uk_dt.day <= NEW_YEAR_END_DAY
@@ -33,6 +43,35 @@ def is_uk_date_in_new_year_window(uk_dt):
 def is_uk_new_years_eve(uk_dt):
     """Return True on December 31 UK time (arms midnight UK auto-trigger)."""
     return uk_dt.month == 12 and uk_dt.day == 31
+
+
+def build_christmas_context(uk_dt, override=''):
+    """Build Christmas Day template context for a UK datetime and optional preview override."""
+    override = (override or '').strip().lower()
+    festive_force = False
+
+    if override in ('off', '0', 'false', 'none'):
+        is_active = False
+    elif override in ('on', '1', 'true', 'christmas', 'force', 'preview'):
+        is_active = True
+        festive_force = True
+    else:
+        is_active = is_uk_christmas_day(uk_dt)
+
+    celebration_year = uk_dt.year + 1 if uk_dt.month == 12 else uk_dt.year
+
+    return {
+        'is_christmas_season': is_active,
+        'festive_phase': 'christmas' if is_active else '',
+        'festive_force': festive_force,
+        'festive_banner_text': (
+            "Merry Christmas from Prayer Power Network! "
+            "Wishing you Peace, Joy & God's Abundant Blessings — "
+            '"For unto us a Child is born" (Isaiah 9:6)'
+        ) if is_active else '',
+        'festive_hero_badge': 'Season of Joy & Light' if is_active else '',
+        'festive_year': celebration_year,
+    }
 
 
 def build_new_year_context(uk_dt, override=''):
@@ -63,8 +102,19 @@ def build_new_year_context(uk_dt, override=''):
     }
 
 
-def new_year_fireworks(request):
-    """Django context processor injecting UK-time New Year fireworks flags."""
+def seasonal_celebrations(request):
+    """Django context processor injecting UK-time Christmas Day (Dec 25) and New Year fireworks flags."""
     uk_now = get_uk_now()
-    override = request.GET.get('fireworks', '') if request else ''
-    return build_new_year_context(uk_dt=uk_now, override=override)
+    christmas_override = ''
+    fireworks_override = ''
+    if request:
+        christmas_override = request.GET.get('christmas') or request.GET.get('festive') or ''
+        fireworks_override = request.GET.get('fireworks') or ''
+
+    ctx = build_christmas_context(uk_dt=uk_now, override=christmas_override)
+    ctx.update(build_new_year_context(uk_dt=uk_now, override=fireworks_override))
+    return ctx
+
+
+# Backwards-compatible alias
+new_year_fireworks = seasonal_celebrations

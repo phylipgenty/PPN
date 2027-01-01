@@ -16,8 +16,9 @@ urlpatterns = [
     path('appointment/', views.appointment, name='appointment'),
     path('contact/', views.contact, name='contact'),
 
-    # MISC PAGES
-    path('manchester/', views.manchester, name='manchester'),
+    # 40 DAYS PRAYER & FASTING (with legacy /manchester/ redirect)
+    path('40-days/', views.forty_days, name='forty_days'),
+    path('manchester/', views.manchester, name='manchester_redirect'),
     path('newsletter-signup/', views.newsletter_signup, name='newsletter_signup'),
     path('prayer-request/', views.prayer_request, name='prayer_request'),
 
